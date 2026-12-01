@@ -1,0 +1,51 @@
+# Adds NIDH application services to the existing three-broker and three-node DB stack.
+# Use all three compose files together; never replace the original compose.yaml.
+x-app-common: &app-common
+  build:
+    context: ./app
+  restart: unless-stopped
+  environment: &app-env
+    RABBIT_HOSTS: rabbit1,rabbit2,rabbit3
+    RABBIT_USER: ${RABBIT_USER:?Missing RABBIT_USER}
+    RABBIT_PASS: ${RABBIT_PASS:?Missing RABBIT_PASS}
+    DB_HOSTS: yb1,yb2,yb3
+    DB_PORT: '5433'
+    DB_NAME: yugabyte
+    DB_USER: yugabyte
+  networks:
+    - nidh_net
+  depends_on:
+    - rabbit1
+    - rabbit2
+    - rabbit3
+    - yb1
+    - yb2
+    - yb3
+
+services:
+  api:
+    <<: *app-common
+    command: ["uvicorn", "nidh.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  worker0:
+    <<: *app-common
+    command: ["python", "-m", "nidh.worker"]
+    environment:
+      <<: *app-env
+      QUEUE_NAME: vaccination.p0
+
+  worker1:
+    <<: *app-common
+    command: ["python", "-m", "nidh.worker"]
+    environment:
+      <<: *app-env
+      QUEUE_NAME: vaccination.p1
+
+  worker2:
+    <<: *app-common
+    command: ["python", "-m", "nidh.worker"]
+    environment:
+      <<: *app-env
+      QUEUE_NAME: vaccination.p2

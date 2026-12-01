@@ -1,0 +1,17 @@
+# Additive sensor service. API rebuild is handled in README-SENSORS.md.
+services:
+  sensor_worker:
+    build:
+      context: ./app
+    command: ["python", "-m", "nidh.sensor_worker"]
+    restart: unless-stopped
+    environment:
+      RABBIT_HOSTS: rabbit1,rabbit2,rabbit3
+      RABBIT_USER: ${RABBIT_USER:?Missing RABBIT_USER}
+      RABBIT_PASS: ${RABBIT_PASS:?Missing RABBIT_PASS}
+      DB_HOSTS: yb1,yb2,yb3
+      DB_PORT: '5433'
+      DB_NAME: yugabyte
+      DB_USER: yugabyte
+    networks: [nidh_net]
+    depends_on: [rabbit1, rabbit2, rabbit3, yb1, yb2, yb3]

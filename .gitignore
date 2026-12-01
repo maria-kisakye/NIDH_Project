@@ -1,0 +1,14 @@
+.env
+__pycache__/
+.venv/
+*.pyc
+artifacts/
+results/
+logs/
+evidence/raw/
+docs/_misplaced_code_backup/
+.pytest_cache/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+evidence/m4/annex_c_logs/

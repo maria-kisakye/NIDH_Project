@@ -1,0 +1,46 @@
+# Adds a second independent FastAPI container and Nginx gateway.
+# This is additive: the existing API stays reachable at 127.0.0.1:8000.
+# Use the gateway at 127.0.0.1:8080 for redundancy demonstrations.
+services:
+  api2:
+    build:
+      context: ./app
+    command: ["uvicorn", "nidh.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    restart: unless-stopped
+    environment:
+      RABBIT_HOSTS: rabbit1,rabbit2,rabbit3
+      RABBIT_USER: ${RABBIT_USER:?Missing RABBIT_USER}
+      RABBIT_PASS: ${RABBIT_PASS:?Missing RABBIT_PASS}
+      DB_HOSTS: yb1,yb2,yb3
+      DB_PORT: '5433'
+      DB_NAME: yugabyte
+      DB_USER: yugabyte
+      NIDH_NATIONAL_KEY: ${NIDH_NATIONAL_KEY:?Missing NIDH_NATIONAL_KEY}
+      NIDH_DISTRICT_KEY: ${NIDH_DISTRICT_KEY:?Missing NIDH_DISTRICT_KEY}
+      NIDH_DISTRICT_ID: ${NIDH_DISTRICT_ID:-SYN-D001}
+    networks: [nidh_net]
+    depends_on: [rabbit1, rabbit2, rabbit3, yb1, yb2, yb3]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).read()"]
+      interval: 15s
+      timeout: 7s
+      retries: 6
+      start_period: 25s
+
+  gateway:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8080:80'
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+      - api2
+    networks: [nidh_net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 20s
+      timeout: 8s
+      retries: 4
+      start_period: 20s

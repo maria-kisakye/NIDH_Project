@@ -1,0 +1,18 @@
+# Additive service: does not replace working RabbitMQ, database, API or workers.
+services:
+  reminder_worker:
+    build:
+      context: ./app
+    command: ["python", "-m", "nidh.reminder_worker"]
+    restart: unless-stopped
+    environment:
+      DB_HOSTS: yb1,yb2,yb3
+      DB_PORT: '5433'
+      DB_NAME: yugabyte
+      DB_USER: yugabyte
+    networks:
+      - nidh_net
+    depends_on:
+      - yb1
+      - yb2
+      - yb3

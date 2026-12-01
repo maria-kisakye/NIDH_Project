@@ -1,0 +1,63 @@
+name: nidh
+
+x-rabbit-common: &rabbit-common
+  image: rabbitmq:4.2-management
+  restart: unless-stopped
+  environment: &rabbit-env
+    RABBITMQ_ERLANG_COOKIE: ${RABBIT_COOKIE:?Copy .env.example to .env first}
+    RABBITMQ_DEFAULT_USER: ${RABBIT_USER:?Missing RABBIT_USER}
+    RABBITMQ_DEFAULT_PASS: ${RABBIT_PASS:?Missing RABBIT_PASS}
+  networks:
+    - nidh_net
+  healthcheck:
+    test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+    interval: 15s
+    timeout: 10s
+    retries: 12
+    start_period: 30s
+
+services:
+  rabbit1:
+    <<: *rabbit-common
+    hostname: rabbit1
+    volumes:
+      - rabbit1_data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+
+  rabbit2:
+    <<: *rabbit-common
+    hostname: rabbit2
+    volumes:
+      - rabbit2_data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    ports:
+      - "127.0.0.1:5673:5672"
+      - "127.0.0.1:15673:15672"
+    depends_on:
+      rabbit1:
+        condition: service_healthy
+
+  rabbit3:
+    <<: *rabbit-common
+    hostname: rabbit3
+    volumes:
+      - rabbit3_data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    ports:
+      - "127.0.0.1:5674:5672"
+      - "127.0.0.1:15674:15672"
+    depends_on:
+      rabbit1:
+        condition: service_healthy
+
+networks:
+  nidh_net:
+    driver: bridge
+
+volumes:
+  rabbit1_data:
+  rabbit2_data:
+  rabbit3_data:

@@ -1,0 +1,8 @@
+# Local synthetic demonstration only: a separate mock editor key, no real health records.
+services:
+  api:
+    environment:
+      NIDH_EDITOR_KEY: ${NIDH_EDITOR_KEY:?Run Install-ConcurrentEdits.ps1 first}
+  api2:
+    environment:
+      NIDH_EDITOR_KEY: ${NIDH_EDITOR_KEY:?Run Install-ConcurrentEdits.ps1 first}

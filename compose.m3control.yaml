@@ -1,0 +1,7 @@
+# Add only to the existing api service; environment mapping merges with compose.app.yaml.
+services:
+  api:
+    environment:
+      NIDH_NATIONAL_KEY: ${NIDH_NATIONAL_KEY:?Add mock keys to .env using Install-M3Control.ps1}
+      NIDH_DISTRICT_KEY: ${NIDH_DISTRICT_KEY:?Add mock keys to .env using Install-M3Control.ps1}
+      NIDH_DISTRICT_ID: ${NIDH_DISTRICT_ID:-SYN-D001}
