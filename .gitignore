@@ -12,3 +12,6 @@ docs/_misplaced_code_backup/
 *.sqlite3-wal
 *.sqlite3-shm
 evidence/m4/annex_c_logs/
+
+# Local generated experiment evidence
+evidence/
