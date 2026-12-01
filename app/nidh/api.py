@@ -213,7 +213,7 @@ def health():
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard():
     from html import escape
-    data = coverage()["districts"]
+    data = coverage(district=None)["districts"]
     m = metrics()
     rows = "".join(
         f"<tr><td>{escape(item['district'])}</td><td>{item['vaccinations']}</td>"
