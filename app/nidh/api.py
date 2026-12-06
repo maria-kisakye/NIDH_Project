@@ -213,8 +213,8 @@ def health():
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard():
     from html import escape
-    data = coverage(district=None)["districts"]
-    m = metrics()
+    from .e3_read_optimization import cached_dashboard_snapshot
+    data, m = cached_dashboard_snapshot()
     rows = "".join(
         f"<tr><td>{escape(item['district'])}</td><td>{item['vaccinations']}</td>"
         f"<td>{escape(str(item['updated_at']))}</td></tr>" for item in data
@@ -239,3 +239,8 @@ install_m3_control(app)
 
 from .conflicts_api import router as conflicts_router
 app.include_router(conflicts_router)
+
+
+# E3 synthetic facility aggregate route; original dashboard and read controls retained.
+from .facility_reads import router as _e3_facility_router
+app.include_router(_e3_facility_router)
